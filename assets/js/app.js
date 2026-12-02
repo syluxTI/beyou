@@ -36,6 +36,9 @@
       acesso: ["visao-geral", "pessoas", "ficha-360", "matricula", "contratos", "turmas"] }
   ];
 
+  var MOB_PREF = ["visao-geral", "pessoas", "class-control", "turmas", "financeiro", "matricula", "contratos", "sucesso-aluno", "integracoes", "roadmap"];
+  function isMobile() { return window.matchMedia("(max-width: 900px)").matches; }
+
   var App = window.App = {
     session: null, atual: null, mini: false, hero: null,
 
@@ -100,7 +103,8 @@
       MO.g.fromTo(".auth__tagline h2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: MO.dur(1.1), ease: "expo.out", delay: 0.5 });
       MO.g.fromTo(".auth__tagline p", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: MO.dur(1), ease: "expo.out", delay: 0.68 });
 
-      if (window.BYGL && BYGL.ok) App.hero = BYGL.initHero(document.getElementById("hero"));
+      var heroCv = document.getElementById("hero");
+      if (window.BYGL && BYGL.ok && heroCv && heroCv.clientWidth > 40) App.hero = BYGL.initHero(heroCv);
     },
 
     login: function (p) {
@@ -140,7 +144,8 @@
       app.innerHTML = '<div class="screen shell' + (App.mini ? " is-mini" : "") + '" id="shell">'
         + '<aside class="rail">'
         + '<div class="rail__top"><svg class="rail__logo logo-mark" viewBox="0 0 490 300"><use href="#by-logo"/></svg>'
-        + '<button class="rail__collapse" id="collapse" title="Recolher menu">' + UI.icon("panel") + "</button></div>"
+        + '<button class="rail__collapse" id="collapse" title="Recolher menu">' + UI.icon("panel") + "</button>"
+        + '<button class="rail__close" id="nav-close" aria-label="Fechar menu">' + UI.icon("x", 18) + "</button></div>"
         + '<div class="rail__scroll" id="nav"><i class="nav-pill"></i></div>'
         + '<div class="rail__foot"><button class="rail__user" id="user">'
         + '<span class="profile__av" style="width:34px;height:34px;border-radius:11px;font-size:12px;background:' + s.cor + '1f;color:' + s.cor + '">' + H.iniciais(s.nome) + "</span>"
@@ -150,6 +155,7 @@
         + "</aside>"
         + '<main class="main">'
         + '<header class="topbar">'
+        + '<button class="icon-btn topbar__menu" id="nav-toggle" aria-label="Abrir menu">' + UI.icon("menu") + "</button>"
         + '<div class="crumbs"><span>Be You OS</span>' + UI.icon("chevronR", 13) + '<b id="crumb">Visão geral</b></div>'
         + '<div class="topbar__spacer"></div>'
         + '<button class="kbd-search" id="search">' + UI.icon("search", 16) + "<span>Buscar ou executar…</span><kbd>Ctrl K</kbd></button>"
@@ -158,7 +164,10 @@
         + '<button class="icon-btn" id="theme" title="Tema">' + UI.icon("sun") + "</button>"
         + "</header>"
         + '<div class="view-scroll"><div class="view" id="view"></div></div>'
-        + "</main></div>";
+        + "</main>"
+        + '<div class="nav-scrim" id="nav-scrim"></div>'
+        + '<nav class="mobnav" id="mobnav"></nav>'
+        + "</div>";
 
       var nav = document.getElementById("nav");
       NAV.forEach(function (n) {
@@ -177,6 +186,25 @@
         });
         nav.appendChild(b);
       });
+
+      var mob = document.getElementById("mobnav");
+      var mobItems = MOB_PREF.filter(function (id) { return App.pode(id); }).slice(0, 4).map(function (id) {
+        return NAV.filter(function (n) { return n.id === id; })[0];
+      });
+      mobItems.forEach(function (n) {
+        var b = UI.el('<button data-mob="' + n.id + '">' + UI.icon(n.icon)
+          + (n.badge ? '<span class="mobnav__badge" data-badge="' + n.badge + '" hidden>0</span>' : "")
+          + "<span>" + UI.esc(n.label.split(" ")[0]) + "</span></button>");
+        b.addEventListener("click", function () { App.go(n.id); });
+        mob.appendChild(b);
+      });
+      var more = UI.el('<button data-mob="__menu">' + UI.icon("menu") + "<span>Menu</span></button>");
+      more.addEventListener("click", function () { App.nav(true); });
+      mob.appendChild(more);
+
+      document.getElementById("nav-toggle").addEventListener("click", function () { App.nav(); });
+      document.getElementById("nav-close").addEventListener("click", function () { App.nav(false); });
+      document.getElementById("nav-scrim").addEventListener("click", function () { App.nav(false); });
 
       document.getElementById("collapse").addEventListener("click", function () {
         App.mini = !App.mini;
@@ -215,9 +243,17 @@
       App.refreshBadges();
       MO.hydrate(app);
 
-      MO.g.fromTo(".rail", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: MO.dur(0.7), ease: "expo.out" });
+      if (!isMobile()) MO.g.fromTo(".rail", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: MO.dur(0.7), ease: "expo.out" });
       MO.g.fromTo(".topbar", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: MO.dur(0.6), ease: "expo.out", delay: 0.1 });
       MO.g.fromTo(".nav-item", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: MO.dur(0.5), ease: "power3.out", stagger: 0.025, delay: 0.15 });
+    },
+
+    nav: function (v) {
+      var sh = document.getElementById("shell");
+      if (!sh) return;
+      var on = v == null ? !sh.classList.contains("nav-open") : !!v;
+      sh.classList.toggle("nav-open", on);
+      if (on) setTimeout(function () { App.syncPill(); }, 360);
     },
 
     syncPill: function () {
@@ -252,6 +288,10 @@
       document.querySelectorAll(".nav-item").forEach(function (b) {
         b.classList.toggle("is-active", b.dataset.id === id || (id === "ficha-360" && b.dataset.id === "pessoas"));
       });
+      document.querySelectorAll("[data-mob]").forEach(function (b) {
+        b.classList.toggle("is-active", b.dataset.mob === id || (id === "ficha-360" && b.dataset.mob === "pessoas"));
+      });
+      App.nav(false);
       requestAnimationFrame(function () { App.syncPill(); });
 
       var crumb = document.getElementById("crumb");
@@ -398,7 +438,11 @@
     if (App.session && id && id !== App.atual) App.go(id);
   });
 
-  window.addEventListener("resize", function () { App.syncPill(); });
+  var rzT;
+  window.addEventListener("resize", function () {
+    clearTimeout(rzT);
+    rzT = setTimeout(function () { App.syncPill(); }, 140);
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", App.boot);
   else App.boot();

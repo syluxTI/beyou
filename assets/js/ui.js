@@ -53,6 +53,8 @@
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>'
   };
 
+  function narrow() { return window.innerWidth < 760; }
+
   function icon(name, size) {
     var p = ICONS[name] || ICONS.grid;
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
@@ -115,7 +117,9 @@
 
   function areaChart(series, opts) {
     opts = opts || {};
-    var w = 760, h = opts.height || 220, pad = { t: 16, r: 10, b: 28, l: 46 };
+    var nw = narrow();
+    var w = nw ? 430 : 760, h = opts.height || 220, pad = { t: 16, r: 10, b: 28, l: nw ? 34 : 46 };
+    var fs = nw ? 13 : 10.5;
     var vals = [];
     series.forEach(function (s) { s.data.forEach(function (d) { vals.push(d); }); });
     var max = Math.max.apply(null, vals) * 1.12 || 1;
@@ -138,13 +142,15 @@
     for (var k = 0; k <= 3; k++) {
       var y = pad.t + (ih / 3) * k;
       gridLines += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (w - pad.r) + '" y2="' + y + '" stroke="var(--line)" stroke-dasharray="3 5"/>';
-      gridLines += '<text x="' + (pad.l - 9) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="var(--ink-3)">'
+      gridLines += '<text x="' + (pad.l - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="' + fs + '" fill="var(--ink-3)">'
         + (max * (1 - k / 3) >= 1000 ? Math.round(max * (1 - k / 3) / 1000) + "k" : Math.round(max * (1 - k / 3))) + "</text>";
     }
 
     var labels = "";
+    var skip = nw && (opts.labels || []).length > 7 ? 2 : 1;
     (opts.labels || []).forEach(function (l, i) {
-      labels += '<text x="' + X(i) + '" y="' + (h - 7) + '" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">' + esc(l) + "</text>";
+      if (i % skip !== 0 && i !== (opts.labels.length - 1)) return;
+      labels += '<text x="' + X(i) + '" y="' + (h - 7) + '" text-anchor="middle" font-size="' + fs + '" fill="var(--ink-3)">' + esc(l) + "</text>";
     });
 
     var defs = "", body = "", dots = "";
@@ -177,7 +183,7 @@
     var tip = wrap.querySelector(".chart-tip");
     var pts = wrap.querySelectorAll(".pt");
     wrap.querySelectorAll(".hit").forEach(function (r) {
-      r.addEventListener("pointerenter", function () {
+      var show = function () {
         var i = parseInt(r.dataset.i, 10);
         var lines = series.map(function (s) {
           return '<span style="color:' + s.color + '">●</span> ' + s.name + " " + (fmt ? fmt(s.data[i]) : s.data[i]);
@@ -193,7 +199,9 @@
         pts.forEach(function (p) {
           MO.g.to(p, { opacity: parseInt(p.dataset.i, 10) === i ? 1 : 0, scale: parseInt(p.dataset.i, 10) === i ? 1.25 : 1, duration: 0.22, transformOrigin: "center" });
         });
-      });
+      };
+      r.addEventListener("pointerenter", show);
+      r.addEventListener("pointerdown", show);
     });
     wrap.addEventListener("pointerleave", function () {
       MO.g.to(tip, { opacity: 0, duration: 0.2 });
@@ -206,10 +214,10 @@
     var max = Math.max.apply(null, data.map(function (d) { return d.v; })) || 1;
     var rows = data.map(function (d) {
       var p = Math.round(d.v / max * 100);
-      return '<div style="display:grid;grid-template-columns:' + (opts.labelW || "116px") + ' 1fr auto;gap:12px;align-items:center;padding:7px 0">'
+      return '<div style="display:grid;grid-template-columns:' + (opts.labelW && !narrow() ? opts.labelW : (narrow() ? "88px" : "116px")) + ' 1fr auto;gap:10px;align-items:center;padding:7px 0">'
         + '<span style="font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(d.label) + "</span>"
         + '<span class="bar"><i data-grow="' + p + '" data-delay="' + (0.15 + 0.05 * data.indexOf(d)) + '"' + (d.color ? ' style="background:' + d.color + '"' : "") + "></i></span>"
-        + '<b class="num" style="font-size:13px;min-width:' + (opts.valW || "56px") + ';text-align:right">' + esc(d.text || d.v) + "</b></div>";
+        + '<b class="num" style="font-size:13px;min-width:' + (narrow() ? "44px" : (opts.valW || "56px")) + ';text-align:right">' + esc(d.text || d.v) + "</b></div>";
     }).join("");
     return '<div>' + rows + "</div>";
   }
@@ -301,7 +309,8 @@
           return "<td" + (c.align ? ' style="text-align:' + c.align + '"' : "") + ">" + (typeof r[c.key] === "undefined" ? "—" : r[c.key]) + "</td>";
         }).join("") + "</tr>";
     }).join("");
-    var node = el('<div class="card card--pad0" style="overflow:auto;max-height:' + (opts.maxHeight || "none") + '"><table class="table"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>");
+    var minW = narrow() && cols.length > 2 ? ';min-width:' + Math.min(cols.length * 132, 880) + 'px' : "";
+    var node = el('<div class="card card--pad0" style="overflow:auto;max-height:' + (opts.maxHeight || "none") + '"><table class="table" style="width:100%' + minW + '"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>");
     if (opts.click) {
       node.querySelectorAll("tbody tr").forEach(function (tr) {
         tr.addEventListener("click", function () { opts.click(tr.dataset.id, tr); });

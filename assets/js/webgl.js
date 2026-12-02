@@ -87,9 +87,15 @@
     "}"
   ].join("\n");
 
+  function lowPower() { return window.innerWidth < 900 || window.matchMedia("(pointer: coarse)").matches; }
+
   function makeRenderer(canvas, alpha) {
-    var r = new THREE.WebGLRenderer({ canvas: canvas, alpha: alpha !== false, antialias: true, powerPreference: "high-performance" });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    var low = lowPower();
+    var r = new THREE.WebGLRenderer({
+      canvas: canvas, alpha: alpha !== false, antialias: !low,
+      powerPreference: low ? "low-power" : "high-performance"
+    });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.1 : 1.75));
     return r;
   }
 
@@ -123,7 +129,11 @@
       renderer.setSize(w, h, false);
       mat.uniforms.uRes.value.set(w, h);
     }
-    window.addEventListener("resize", resize);
+    var rzT;
+    window.addEventListener("resize", function () {
+      clearTimeout(rzT);
+      rzT = setTimeout(resize, 160);
+    });
     resize();
 
     var speed = reduce ? 0 : 1;

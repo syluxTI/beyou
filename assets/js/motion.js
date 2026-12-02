@@ -2,6 +2,7 @@
   "use strict";
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
   var hasG = typeof window.gsap !== "undefined";
   var hasA = typeof window.anime !== "undefined";
 
@@ -51,7 +52,7 @@
   }
 
   var MO = {
-    g: g, reduce: reduce, hasG: hasG, hasA: hasA,
+    g: g, reduce: reduce, coarse: coarse, hasG: hasG, hasA: hasA,
 
     dur: function (v) { return reduce ? 0.001 : v; },
 
@@ -130,7 +131,7 @@
     },
 
     tilt: function (el, strength) {
-      if (reduce) return;
+      if (reduce || coarse) return;
       strength = strength || 7;
       var rx = g.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
       var ry = g.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" });
@@ -146,7 +147,7 @@
     },
 
     magnetic: function (el, k) {
-      if (reduce) return;
+      if (reduce || coarse) return;
       k = k || 0.28;
       var x = g.quickTo(el, "x", { duration: 0.55, ease: "power3.out" });
       var y = g.quickTo(el, "y", { duration: 0.55, ease: "power3.out" });
@@ -278,8 +279,11 @@
       document.body.appendChild(scrim);
       document.body.appendChild(node);
       g.to(scrim, { opacity: 1, duration: MO.dur(0.3), ease: "power2.out" });
+      var sheet = kind === "modal" && window.innerWidth <= 680;
       if (kind === "drawer") {
         g.fromTo(node, { x: "100%" }, { x: "0%", duration: MO.dur(0.56), ease: "expo.out" });
+      } else if (sheet) {
+        g.fromTo(node, { y: "100%" }, { y: "0%", duration: MO.dur(0.5), ease: "expo.out" });
       } else if (kind === "palette") {
         g.fromTo(node, { opacity: 0, y: -16, scale: 0.97 },
           { opacity: 1, y: 0, scale: 1, duration: MO.dur(0.44), ease: "expo.out" });
@@ -291,7 +295,7 @@
       if (body) MO.enter(body, { delay: 0.1 });
       function close() {
         g.to(scrim, { opacity: 0, duration: MO.dur(0.26), onComplete: function () { scrim.remove(); } });
-        var cfg = kind === "drawer" ? { x: "100%" } : { opacity: 0, scale: 0.96, y: kind === "palette" ? -12 : 10 };
+        var cfg = kind === "drawer" ? { x: "100%" } : sheet ? { y: "100%" } : { opacity: 0, scale: 0.96, y: kind === "palette" ? -12 : 10 };
         g.to(node, Object.assign({ duration: MO.dur(0.3), ease: "power3.in", onComplete: function () { node.remove(); } }, cfg));
         document.removeEventListener("keydown", onKey);
       }
@@ -375,17 +379,17 @@
         el.addEventListener("pointerup", function () { MO.release(el); });
         el.addEventListener("pointerleave", function () { MO.release(el); });
       });
-      root.querySelectorAll("[data-tilt]").forEach(function (el) {
+      if (!coarse) root.querySelectorAll("[data-tilt]").forEach(function (el) {
         if (el.dataset.moTilt) return;
         el.dataset.moTilt = "1";
         MO.tilt(el, parseFloat(el.dataset.tiltStrength) || 6);
       });
-      root.querySelectorAll("[data-magnetic]").forEach(function (el) {
+      if (!coarse) root.querySelectorAll("[data-magnetic]").forEach(function (el) {
         if (el.dataset.moMag) return;
         el.dataset.moMag = "1";
         MO.magnetic(el);
       });
-      root.querySelectorAll(".card.is-hoverable").forEach(function (el) {
+      if (!coarse) root.querySelectorAll(".card.is-hoverable").forEach(function (el) {
         if (el.dataset.moHover) return;
         el.dataset.moHover = "1";
         el.addEventListener("pointerenter", function () { if (!reduce) g.to(el, { y: -4, duration: 0.42, ease: "power3.out" }); });

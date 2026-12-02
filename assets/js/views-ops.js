@@ -50,7 +50,7 @@
 
       + '<div class="card" data-reveal><div class="card__head"><h3>Agenda da semana</h3>'
       + '<span class="chip chip--info" style="margin-left:auto">' + D.turma_horarios.length + " horários vigentes</span></div>"
-      + '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">'
+      + '<div class="week-grid" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">'
       + DIAS.map(function (dia) {
         var hs = D.turma_horarios.filter(function (h) { return h.dia === dia; })
           .sort(function (a, b) { return a.hora < b.hora ? -1 : 1; });
