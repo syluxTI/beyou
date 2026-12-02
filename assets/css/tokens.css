@@ -1,0 +1,111 @@
+:root {
+  color-scheme: only light;
+  --by-white: #FFFFF0;
+  --by-orange: #FF6100;
+  --vanilla: #FAF5DE;
+  --cream: #F5EBC2;
+  --tangerine: #FF8C00;
+  --greenish-chalk: #A8A375;
+  --light-marker: #FFFF1C;
+  --dark-marker: #EBF017;
+  --cherish-green: #30BD12;
+  --bold-magenta: #E3336B;
+  --inviting-lilac: #DE8FF2;
+  --by-brown: #733817;
+  --creative-pink: #FF6B96;
+  --true-turquoise: #05C7B8;
+
+  --grad-orange: linear-gradient(135deg, #FF6100 0%, #FF8C00 100%);
+  --grad-marker: linear-gradient(135deg, #FFFF1C 0%, #EBF017 100%);
+  --grad-warm: linear-gradient(135deg, #FF6100 0%, #FF8C00 55%, #EBF017 100%);
+
+  --ground: #FFFFF0;
+  --surface: #FAF5DE;
+  --surface-2: #F5EBC2;
+  --surface-raised: #FFFFFB;
+  --ink: #3A1C0B;
+  --ink-2: #733817;
+  --ink-3: #8D7A54;
+  --ink-inv: #FFFFF0;
+  --line: rgba(115, 56, 23, 0.14);
+  --line-strong: rgba(115, 56, 23, 0.26);
+  --brand: #FF6100;
+  --brand-2: #FF8C00;
+  --brand-soft: rgba(255, 97, 0, 0.10);
+  --brand-soft-2: rgba(255, 97, 0, 0.18);
+  --ok: #30BD12;
+  --ok-soft: rgba(48, 189, 18, 0.14);
+  --warn: #FF8C00;
+  --warn-soft: rgba(255, 140, 0, 0.16);
+  --danger: #E3336B;
+  --danger-soft: rgba(227, 51, 107, 0.14);
+  --info: #05C7B8;
+  --info-soft: rgba(5, 199, 184, 0.14);
+  --accent: #DE8FF2;
+  --accent-soft: rgba(222, 143, 242, 0.18);
+  --pink: #FF6B96;
+  --marker: #FFFF1C;
+
+  --shadow-1: 0 1px 2px rgba(58, 28, 11, .06), 0 2px 6px rgba(58, 28, 11, .05);
+  --shadow-2: 0 2px 6px rgba(58, 28, 11, .06), 0 10px 26px rgba(58, 28, 11, .08);
+  --shadow-3: 0 10px 24px rgba(58, 28, 11, .10), 0 32px 68px rgba(58, 28, 11, .14);
+  --shadow-brand: 0 6px 18px rgba(255, 97, 0, .28), 0 18px 44px rgba(255, 97, 0, .18);
+  --glass: rgba(255, 255, 240, .72);
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  --gutter: 30px;
+  --margin: 80px;
+  --rail: 268px;
+  --rail-mini: 84px;
+  --topbar: 68px;
+
+  --font-display: "Fraunces", "Antonia H3", Georgia, "Times New Roman", serif;
+  --font-ui: "Figtree", "Fixel Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --e-out: cubic-bezier(.22, 1, .36, 1);
+  --e-inout: cubic-bezier(.65, 0, .35, 1);
+  --e-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: .18s;
+  --t-med: .34s;
+  --t-slow: .62s;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: only dark;
+  --ground: #1B0E05;
+  --surface: #241307;
+  --surface-2: #30190A;
+  --surface-raised: #2C1708;
+  --ink: #FDF6E3;
+  --ink-2: #E8D9B8;
+  --ink-3: #A8A375;
+  --ink-inv: #2A1409;
+  --line: rgba(255, 255, 240, 0.12);
+  --line-strong: rgba(255, 255, 240, 0.22);
+  --brand: #FF7A1F;
+  --brand-2: #FFA333;
+  --brand-soft: rgba(255, 122, 31, 0.14);
+  --brand-soft-2: rgba(255, 122, 31, 0.24);
+  --ok: #4FD92F;
+  --ok-soft: rgba(79, 217, 47, 0.16);
+  --warn: #FFA333;
+  --warn-soft: rgba(255, 163, 51, 0.18);
+  --danger: #FF5C8A;
+  --danger-soft: rgba(255, 92, 138, 0.18);
+  --info: #1FDCCC;
+  --info-soft: rgba(31, 220, 204, 0.16);
+  --accent: #E3A5F5;
+  --accent-soft: rgba(227, 165, 245, 0.2);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 8px rgba(0, 0, 0, .26);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, .34), 0 12px 30px rgba(0, 0, 0, .34);
+  --shadow-3: 0 12px 30px rgba(0, 0, 0, .44), 0 36px 76px rgba(0, 0, 0, .5);
+  --shadow-brand: 0 6px 20px rgba(255, 122, 31, .34), 0 20px 50px rgba(255, 122, 31, .2);
+  --glass: rgba(36, 19, 7, .74);
+}
